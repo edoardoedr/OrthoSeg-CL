@@ -178,7 +178,7 @@ class deep_CT:
                 running_iou_means = []
 
                 # Iterate over data.
-                print(len(dataloaders[phase]))
+                #print(len(dataloaders[phase]))
                 for inputs, labels in dataloaders[phase]:
                     inputs =  inputs.transpose( 1, 3) #to have BATCH;C;H;W
                     inputs =  inputs.transpose( 2, 3)
