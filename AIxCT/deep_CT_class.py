@@ -52,7 +52,7 @@ class deep_CT:
             #torch.set_num_threads(4)
             print("parallelizzo sul processore, uso ", torch.get_num_threads(), "threads")
 
-    def dataloader(self):
+    def dataloader(self, proj = False):
         
         print("Initializing Datasets and Dataloaders...")
         data_dir = self.dataset.dataset_info["directory_principale"] + "dataset_training/"
@@ -62,8 +62,13 @@ class deep_CT:
         else:
             image_datasets = {x: DataLoaderSegmentation_rgb(os.path.join(data_dir, x), x, self.parameters["tiles"]) for x in ['train', 'val']}
         # Create training and validation dataloaders
-        dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], shuffle=True, num_workers=0) for x in ['train', 'val']}
-        
+        if proj == False:
+            dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], shuffle=True, num_workers=0) for x in ['train', 'val']}
+        else:
+            random_samplers = {x: torch.utils.data.RandomSampler(image_datasets[x], num_samples = 5) for x in ['train', 'val']}
+            dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], sampler = random_samplers[x], num_workers=0) for x in ['train', 'val']}
+        print(dataloaders_dict)
+
         return dataloaders_dict
 
     def main_training_np(self):
