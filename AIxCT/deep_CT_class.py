@@ -68,7 +68,7 @@ class deep_CT:
         else:
             random_samplers = {x: torch.utils.data.RandomSampler(image_datasets[x], num_samples = 5) for x in ['train', 'val']}
             dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], sampler = random_samplers[x], num_workers=0) for x in ['train', 'val']}
-        print(dataloaders_dict)
+        print(dataloaders_dict["train"])
 
         return dataloaders_dict
 
@@ -162,8 +162,8 @@ class deep_CT:
         tqdm_iterabile = tqdm(iterabile, desc="training")
 
         for epoch in tqdm_iterabile:
-            print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
-            print('-' * 10)
+            #print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
+            #print('-' * 10)
 
             # Each epoch has a training and validation phase
             for phase in ['train', 'val']:
@@ -268,7 +268,7 @@ class deep_CT:
                     #print(f"Save current model : {current_model_path}")
                     #torch.save(model.state_dict(), current_model_path)
 
-            print()
+            #print()
 
         time_elapsed = time.time() - since
         print('Training complete in {:.0f}m {:.0f}s'.format(time_elapsed // 60, time_elapsed % 60))
