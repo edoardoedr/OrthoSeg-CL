@@ -160,9 +160,7 @@ class deep_CT:
         iterabile = range(1, self.parameters["num_epochs"])
         tqdm_iterabile = tqdm(iterabile, 
                               desc="training", 
-                              postfix={"Train_loss": 0.0, "Train_acc": 0.0, "Val_loss": 0.0, "Val_acc": 0.0},
-                              bar_format="{l_bar}{bar}|{n_fmt}/{total_fmt}\nTrain_loss: {postfix[Train_loss]}\tTrain_acc: {postfix[Train_acc]}\nVal_loss: {postfix[Val_loss]}\tVal_acc: {postfix[Val_acc]}")
-        
+                              postfix={"Train_loss": 0.0, "Train_acc": 0.0, "Val_loss": 0.0, "Val_acc": 0.0})
         for epoch in tqdm_iterabile:
             #print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
             #print('-' * 10)
