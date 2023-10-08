@@ -23,7 +23,7 @@ from .pytorch_grad_cam import GradCAM
 from .pytorch_grad_cam.utils.image import show_cam_on_image
 import pprint
 import json
-from tdqm import tdqm
+from tqdm import tqdm
 
 keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "num_epochs"]
 
