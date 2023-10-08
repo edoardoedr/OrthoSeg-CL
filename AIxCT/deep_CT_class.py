@@ -23,7 +23,7 @@ from .pytorch_grad_cam import GradCAM
 from .pytorch_grad_cam.utils.image import show_cam_on_image
 import pprint
 import json
-from tqdm.auto import tqdm
+from tqdm import tqdm
 
 keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "num_epochs"]
 
@@ -159,7 +159,6 @@ class deep_CT:
 
         iterabile = range(1, self.parameters["num_epochs"])
         tqdm_iterabile = tqdm(iterabile, desc="training", postfix={"Train_loss": 0.0, "Train_acc": 0.0, "Val_loss": 0.0, "Val_acc": 0.0})
-        tqdm_iterabile.set_bar_format("{l_bar}{bar}|{n_fmt}/{total_fmt}\nTrain_loss: {postfix[Train_loss]}\tTrain_acc: {postfix[Train_acc]}\nVal_loss: {postfix[Val_loss]}\tVal_acc: {postfix[Val_acc]}")
         for epoch in tqdm_iterabile:
             #print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
             #print('-' * 10)
