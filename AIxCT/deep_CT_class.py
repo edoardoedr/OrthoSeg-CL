@@ -68,7 +68,6 @@ class deep_CT:
         else:
             random_samplers = {x: torch.utils.data.RandomSampler(image_datasets[x], num_samples = 5) for x in ['train', 'val']}
             dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], sampler = random_samplers[x], num_workers=0) for x in ['train', 'val']}
-        print(dataloaders_dict["train"])
 
         return dataloaders_dict
 
@@ -159,8 +158,8 @@ class deep_CT:
         dataloaders = self.dataloader()
 
         iterabile = range(1, self.parameters["num_epochs"])
-        tqdm_iterabile = tqdm(iterabile, desc="training")
-
+        tqdm_iterabile = tqdm(iterabile, desc="training", postfix={"Train_loss": 0.0, "Train_acc": 0.0, "Val_loss": 0.0, "Val_acc": 0.0})
+        tqdm_iterabile.set_bar_format("{l_bar}{bar}|{n_fmt}/{total_fmt}\nTrain_loss: {postfix[Train_loss]}\tTrain_acc: {postfix[Train_acc]}\nVal_loss: {postfix[Val_loss]}\tVal_acc: {postfix[Val_acc]}")
         for epoch in tqdm_iterabile:
             #print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
             #print('-' * 10)
@@ -176,6 +175,7 @@ class deep_CT:
                 running_iou_means = []
 
                 # Iterate over data.
+                print(len(dataloaders[phase]))
                 for inputs, labels in dataloaders[phase]:
                     inputs =  inputs.transpose( 1, 3) #to have BATCH;C;H;W
                     inputs =  inputs.transpose( 2, 3)
@@ -218,7 +218,7 @@ class deep_CT:
                     epoch_acc = 0.
 
 
-                print('{} Loss: {:.4f} Acc: {:.4f}'.format(phase, epoch_loss, epoch_acc))
+                #print('{} Loss: {:.4f} Acc: {:.4f}'.format(phase, epoch_loss, epoch_acc))
 
                 if phase == 'train':
                     loss_h.append(epoch_loss)
@@ -267,7 +267,7 @@ class deep_CT:
                     #current_model_path = os.path.join(self.output_dir, f"checkpoint_{epoch:04}_DeepLabV3_Skydiver.pth")
                     #print(f"Save current model : {current_model_path}")
                     #torch.save(model.state_dict(), current_model_path)
-
+            tqdm_iterabile.set_postfix({"Train_loss": "{:.4f}".format(loss_h[epoch-1]), "Train_acc": "{:.4f}".format(acc_h[epoch-1]), "Val_loss": "{:.4f}".format(val_loss_h[epoch-1]), "Val_acc": "{:.4f}".format(val_acc_h[epoch-1])})
             #print()
 
         time_elapsed = time.time() - since
