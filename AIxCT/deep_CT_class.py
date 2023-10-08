@@ -23,6 +23,7 @@ from .pytorch_grad_cam import GradCAM
 from .pytorch_grad_cam.utils.image import show_cam_on_image
 import pprint
 import json
+import tdqm
 
 keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "num_epochs"]
 
@@ -157,8 +158,10 @@ class deep_CT:
         fig, ax = plt.subplots(1, 2, figsize=(10,10))
         dataloaders = self.dataloader()
 
+        iterabile = range(1, self.parameters["num_epochs"])
+        tqdm_iterabile = tqdm(iterabile, desc="training")
 
-        for epoch in range(1, self.parameters["num_epochs"]):
+        for epoch in tqdm_iterabile:
             print('Epoch {}/{}'.format(epoch, self.parameters["num_epochs"]))
             print('-' * 10)
 
