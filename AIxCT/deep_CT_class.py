@@ -263,6 +263,9 @@ class deep_CT:
                 if phase == 'val':
                     val_acc_history.append(epoch_acc)
 
+                if epoch == self.parameters["num_epochs"] - 1:
+                    base_ogd = self._get_neural_tangents(optimizer, criterion, model)
+
                 # Save current model every 25 epochs
                 #if 0 == epoch%25:
                     #current_model_path = os.path.join(self.output_dir, f"checkpoint_{epoch:04}_DeepLabV3_Skydiver.pth")
