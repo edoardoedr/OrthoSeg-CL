@@ -4,7 +4,6 @@ from .models.unet import UNet
 from .models.segnet import SegNet
 from .models.continual_Segnet import Continual_SegNet
 from .dataloaders import DataLoaderSegmentation_gray, DataLoaderSegmentation_rgb
-from .OGD_tools import *
 import os
 import numpy as np
 import torch
@@ -18,6 +17,7 @@ from functools import partial
 import copy
 import matplotlib.pyplot as plt
 from .utils import *
+from .ogd_tools import *
 from PIL import Image, ImageFilter, ImageOps, ExifTags
 import statistics as st
 from .pytorch_grad_cam import GradCAM
@@ -303,6 +303,7 @@ class deep_CT:
             grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
             new_basis.append(grad_vec)
         new_basis_tensor = torch.stack(new_basis).T
+        print(new_basis_tensor.size())
         
         return new_basis_tensor
 
