@@ -304,9 +304,10 @@ class deep_CT:
                 loss.backward()
 
             grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+            print("Il tesnore gradiente ha come dimensione", grad_vec.size())
             new_basis.append(grad_vec)
         new_basis_tensor = torch.stack(new_basis).T
-        print(new_basis_tensor.size())
+        print("Il tesnore base ha come dimensione", new_basis_tensor.size())
         
         return new_basis_tensor
 
@@ -314,7 +315,6 @@ class deep_CT:
 
         #describe_model(model)
         model_param = get_model_parameters(model, start = 5, end = 6)
-        print(model_param)
         return model_param
 
     def inferenza(self, stack_topredict, axis ):
