@@ -4,6 +4,7 @@ from .models.unet import UNet
 from .models.segnet import SegNet
 from .models.continual_Segnet import Continual_SegNet
 from .dataloaders import DataLoaderSegmentation_gray, DataLoaderSegmentation_rgb
+from .OGD_tools import *
 import os
 import numpy as np
 import torch
@@ -142,7 +143,6 @@ class deep_CT:
         train.start()
         train.join()
 
-    
     def train_loop(self, model, optimizer, criterion):
 
         since = time.time()
@@ -278,6 +278,40 @@ class deep_CT:
         # load best model weights
         return best_model_state_dict, val_acc_history
     
+    def _get_neural_tangents(self, optimizer, criterion, model):
+        new_basis = []
+        dataloaders = self.dataloader(proj = True)
+
+        for inputs, labels in dataloaders['train']:
+            # if gpu:
+            inputs =  inputs.transpose(1, 3) #to have BATCH;C;H;W
+            inputs =  inputs.transpose(2, 3)
+            inputs = inputs.to(self.device)
+            labels = labels.to(self.device)
+
+            optimizer.zero_grad()
+
+            # forward
+            # track history if only in train
+            with torch.set_grad_enabled():
+                outputs = model(inputs)
+                loss = criterion(outputs, labels)
+                _, preds = torch.max(outputs, 1)
+                # backward + optimize only if in training phase     
+                loss.backward()
+
+            grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+            new_basis.append(grad_vec)
+        new_basis_tensor = torch.stack(new_basis).T
+        
+        return new_basis_tensor
+
+    def get_params_dict(self, model):
+
+        describe_model(model)
+        model_param = get_model_parameters(model, start = 5, end = 10)
+        return model_param
+
     def inferenza(self, stack_topredict, axis ):
 
         start_time = time.perf_counter()
