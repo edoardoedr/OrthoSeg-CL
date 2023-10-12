@@ -296,7 +296,7 @@ class deep_CT:
 
             # forward
             # track history if only in train
-            with torch.set_grad_enabled():
+            with torch.set_grad_enabled(True):
                 outputs = model(inputs)
                 loss = criterion(outputs, labels)
                 _, preds = torch.max(outputs, 1)
