@@ -67,7 +67,7 @@ class deep_CT:
         if proj == False:
             dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], shuffle=True, num_workers=0) for x in ['train', 'val']}
         else:
-            random_samplers = {x: torch.utils.data.RandomSampler(image_datasets[x], num_samples = int(len(image_datasets[x]) * 0.1)) for x in ['train', 'val']}
+            random_samplers = {x: torch.utils.data.RandomSampler(image_datasets[x], num_samples = int(len(image_datasets[x]) * 0.4)) for x in ['train', 'val']}
             dataloaders_dict = {x: torch.utils.data.DataLoader(image_datasets[x], batch_size = self.parameters["batch_size"], sampler = random_samplers[x], num_workers=0) for x in ['train', 'val']}
 
         return dataloaders_dict
