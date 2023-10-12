@@ -64,7 +64,7 @@ def parameters_to_grad_vector(parameters):
     for param in parameters:
         # Ensure the parameters are located in the same device
         #param_device = _check_param_device(param, param_device)
-        print(param.device)
+        #print(param.device)
 
         vec.append(param.grad.view(-1))
 
