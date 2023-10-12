@@ -312,8 +312,9 @@ class deep_CT:
 
     def get_params_dict(self, model):
 
-        describe_model(model)
-        model_param = get_model_parameters(model, start = 5, end = 10)
+        #describe_model(model)
+        model_param = get_model_parameters(model, start = 5, end = 6)
+        print(model_param)
         return model_param
 
     def inferenza(self, stack_topredict, axis ):
