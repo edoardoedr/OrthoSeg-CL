@@ -13,6 +13,7 @@ def describe_model(model) :
 
 def get_model_parameters(model, start : int, end : int):
     n_layers = len(list(model.named_parameters()))
+    print("il numero di parametri nel modello sono", n_layers)
     return {name : param for idx, (name, param) in enumerate(model.named_parameters())
             if start <= n_layers - idx - 1 < end }
 
