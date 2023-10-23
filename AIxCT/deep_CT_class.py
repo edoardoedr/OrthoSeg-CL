@@ -41,6 +41,7 @@ class deep_CT:
         self.output_dir = return_output_dir(self.dataset.dataset_info["directory_principale"], self.dataset.dataset_info["nome"] )
         self.dataset.dataset_info["directory_output"] = self.output_dir
         self.dataset.dataset_info["numero_classi"] = self.parameters["num_class"]
+        self.ogd_basis = None
 
         if torch.cuda.device_count() > 1:
             self.device = torch.device("cuda")
@@ -126,6 +127,9 @@ class deep_CT:
         print("Train...")
         # Train and evaluate
         model_state_dict, hist = self.train_loop(model, optimizer_ft, criterion)
+        
+        self.update_ogd_basis(optimizer_ft, criterion, model)
+        print(self.ogd_basis.shape())
 
         print("Save ...")
         model_state_dict = {key.replace("module.", ""): value for key, value in model_state_dict.items()}
@@ -263,7 +267,7 @@ class deep_CT:
                 if phase == 'val':
                     val_acc_history.append(epoch_acc)
 
-                if epoch == self.parameters["num_epochs"] - 1:
+                if epoch == self.parameters["num_epochs"]:
                     base_ogd = self._get_neural_tangents(optimizer, criterion, model)
 
                 # Save current model every 25 epochs
@@ -304,10 +308,13 @@ class deep_CT:
                 loss.backward()
 
             grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
-            print("Il tesnore gradiente ha come dimensione", grad_vec.size())
+            print("Il tensore gradiente ha come dimensione", grad_vec.size())
             new_basis.append(grad_vec)
         new_basis_tensor = torch.stack(new_basis).T
-        print("Il tesnore base ha come dimensione", new_basis_tensor.size())
+        print("Il tensore base ha come dimensione", new_basis_tensor.size())
+        
+        return new_basis_tensor
+    
         
         return new_basis_tensor
 
@@ -315,7 +322,24 @@ class deep_CT:
 
         #describe_model(model)
         model_param = get_model_parameters(model, start = 5, end = 6)
+        print(model_param)
         return model_param
+
+    def optimizer_step(self, model):
+
+        cur_param = parameters_to_vector(self.get_params_dict(model))
+        grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+
+        proj_grad_vec = project_vec(grad_vec, proj_basis=self.base_proj)
+        new_grad_vec = grad_vec - proj_grad_vec
+
+        cur_param -= self.lr * new_grad_vec
+        vector_to_parameters(cur_param, self.get_params_dict(model))
+
+    def update_ogd_basis(self, optimizer, criterion, model):
+
+        new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
+        self.ogd_basis = orthonormalize(new_basis_tensor, normalize=True)
 
     def inferenza(self, stack_topredict, axis ):
 
