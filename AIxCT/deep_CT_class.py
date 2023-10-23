@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torchvision import transforms
 import pathlib
-from multiprocessing import Pool, Process
+from multiprocessing import Pool, Process, functools
 import time
 from functools import partial
 import copy
@@ -457,9 +457,9 @@ class deep_CT:
         for grays in self.dataset.images:
             if mode == "2D":
                 print(type(grays.np_stack))
-                funzione = partial(self.inferenza, axis = "XY")
+                #funzione = partial(self.inferenza, axis = "XY")
                 with Pool() as pool:
-                    result = pool.map(funzione, [grays.np_stack])
+                    result = pool.map(functools.partial(self.inferenza, axis = "XY"), [grays.np_stack])
                 predizione = CT_stack(np.copy(result[0]), grays.voxel_size, "prediction", grays.name)
                 self.dataset.prediction.append(predizione)
                 self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
