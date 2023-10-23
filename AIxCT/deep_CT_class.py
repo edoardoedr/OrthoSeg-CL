@@ -38,8 +38,11 @@ class deep_CT:
         self.parameters = {k: v for k, v in parameters.items() if k in keys_classe_deep}
         self.parameters["data_type"] = "gray"
         self.keep_feature_extract = True
-        self.output_dir = return_output_dir(self.dataset.dataset_info["directory_principale"], self.dataset.dataset_info["nome"] )
-        self.dataset.dataset_info["directory_output"] = self.output_dir
+        if self.dataset.dataset_info["modalità"] == "train":
+            self.output_dir = return_output_dir(self.dataset.dataset_info["directory_principale"], self.dataset.dataset_info["nome"] )
+            self.dataset.dataset_info["directory_output"] = self.output_dir
+        else:
+            self.output_dir = self.dataset.dataset_info["directory_output"]
         self.dataset.dataset_info["numero_classi"] = self.parameters["num_class"]
         self.ogd_basis = None
         self.dataset.dataset_info["task"] = self.parameters["task"]
