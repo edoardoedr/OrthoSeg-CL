@@ -387,7 +387,7 @@ class deep_CT:
             else:
                 model = SegNet(input_channels = n_channels, output_channels = self.parameters["num_class"], VGG = False) #segnet
 
-        weight_dir = self.dataset.dataset_info["directory_output"] + "/" + "pesi_" + self.dataset.dataset_info["nome"] + ".pth"
+        weight_dir = self.dataset.dataset_info["directory_output"] + "pesi_" + self.dataset.dataset_info["nome"] + ".pth"
         state_dict = torch.load(weight_dir)
         model.load_state_dict(state_dict)
 
