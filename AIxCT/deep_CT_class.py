@@ -468,9 +468,9 @@ class deep_CT:
                 assi = ["XY", "XZ", "YZ"]
                 predizionis = []
                 for asse in assi:
-                    funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
+                    funzione = partial(self.inferenza, asse)
                     with Pool() as pool:
-                        result = pool.map(funzione, [asse])
+                        result = pool.map(funzione, [grays.np_stack])
                     predizionis.append(np.copy(result[0]))
                 pred_tot = calcola_moda_parallelized(predizionis)
                 self.dataset.prediction.append(CT_stack(np.copy(pred_tot), grays.voxel_size, "prediction", grays.name))
