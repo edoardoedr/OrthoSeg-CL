@@ -79,7 +79,7 @@ def grad_vector_to_parameters(vec, parameters):
 
     # Pointer for slicing the vector for each parameter
     pointer = 0
-    for param in parameters:
+    for param in parameters.values():
         # Ensure the parameters are located in the same device
         #param_device = _check_param_device(param, param_device)
 
