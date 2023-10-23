@@ -289,7 +289,7 @@ class deep_CT:
 
         print("sono nella funzione che prendere i gradienti")
         print("prendo i gradienti da i layer: ", )
-        print(self.get_params_dict().keys())
+        print(self.get_params_dict(model).keys())
 
         for inputs, labels in dataloaders['train']:
             # if gpu:
