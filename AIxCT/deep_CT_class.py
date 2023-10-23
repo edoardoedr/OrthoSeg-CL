@@ -26,7 +26,7 @@ import pprint
 import json
 from tqdm import tqdm
 
-keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "num_epochs"]
+keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "num_epochs", "task"]
 
 class deep_CT:
 
@@ -42,6 +42,7 @@ class deep_CT:
         self.dataset.dataset_info["directory_output"] = self.output_dir
         self.dataset.dataset_info["numero_classi"] = self.parameters["num_class"]
         self.ogd_basis = None
+        self.dataset.dataset_info["task"] = self.parameters["task"]
 
         if torch.cuda.device_count() > 1:
             self.device = torch.device("cuda")
@@ -99,6 +100,7 @@ class deep_CT:
         if self.device == torch.device("cuda"):
             model = nn.DataParallel(model, device_ids=[0,1])
         
+        self.get_ogd_basis(model)
         model = model.to(self.device)
 
         params_to_update = model.parameters()
@@ -132,6 +134,7 @@ class deep_CT:
         
         print("la base ortonormalizzata ha dimensioni", self.ogd_basis.size())
 
+        torch.save(self.ogd_basis, os.path.join(self.output_dir, "base_ogd" + ".pth"))
         print("Save ...")
         model_state_dict = {key.replace("module.", ""): value for key, value in model_state_dict.items()}
         layers_to_remove = []
@@ -182,11 +185,13 @@ class deep_CT:
 
                 # Iterate over data.
                 #print(len(dataloaders[phase]))
+                cont = 0
                 for inputs, labels in dataloaders[phase]:
                     inputs =  inputs.transpose( 1, 3) #to have BATCH;C;H;W
                     inputs =  inputs.transpose( 2, 3)
                     inputs = inputs.to(self.device)
                     labels = labels.to(self.device)
+                    cont = cont + 1
 
                     # Security, skip this iteration if the batch_size is 1
                     if 1 == inputs.shape[0]:
@@ -208,6 +213,8 @@ class deep_CT:
                         # backward + optimize only if in training phase
                         if phase == 'train':
                             loss.backward()
+                            if self.parameters["task"] > 1:
+                                self.optimizer_step(model)
                             optimizer.step()
 
                     # statistics
@@ -280,6 +287,7 @@ class deep_CT:
         time_elapsed = time.time() - since
         print('Training complete in {:.0f}m {:.0f}s'.format(time_elapsed // 60, time_elapsed % 60))
         print('Best val Acc: {:4f}'.format(best_acc))
+        print("iterazioni per epoca: ", cont)
 
         # load best model weights
         return best_model_state_dict, val_acc_history
@@ -347,6 +355,18 @@ class deep_CT:
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
         self.ogd_basis = torch.cat([self.ogd_basis, new_basis_tensor], axis = 1)
         self.ogd_basis = orthonormalize(self.ogd_basis, normalize=True)
+
+    def get_ogd_basis(self, model):
+
+        if self.parameters["task"] == 1:
+            n_params = count_parameter(model, 4, 50)
+            self.ogd_basis = torch.empty(n_params, 0)
+            self.ogd_basis = self.ogd_basis.to(self.device)
+        else:
+            lista_dir = self.parameters["retrain"].split("/")
+            dir = "/" + '/'.join(lista_dir[:-1]) + "/" + "base_ogd" + ".pth"
+            self.ogd_basis = torch.load(dir, map_location = self.device)
+
 
     def inferenza(self, stack_topredict, axis ):
 
