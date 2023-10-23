@@ -323,7 +323,7 @@ class deep_CT:
     def get_params_dict(self, model):
 
         #describe_model(model)
-        model_param = get_model_parameters(model, start = 5, end = 7)
+        model_param = get_model_parameters(model, start = 2, end = 40)
         return model_param
 
     def optimizer_step(self, model):
