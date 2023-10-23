@@ -92,8 +92,9 @@ def grad_vector_to_parameters(vec, parameters):
         # Increment the pointer
         pointer += num_param
 
-def count_parameter(model):
-    return sum(p.numel() for p in model.parameters())
+def count_parameter(model, start : int, end : int):
+    model_param = get_model_parameters(model, start, end)
+    return sum(p.numel() for p in model_param.values())
 
 
 def get_n_trainable(model):

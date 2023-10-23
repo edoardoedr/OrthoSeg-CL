@@ -341,8 +341,11 @@ class deep_CT:
     def update_ogd_basis(self, optimizer, criterion, model):
 
         print("sono nella funzione che aggiorna la base")
+        n_params = count_parameter(model, 4, 50)
+        self.ogd_basis = torch.empty(n_params, 0)
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
-        self.ogd_basis = orthonormalize(new_basis_tensor, normalize=True)
+        self.ogd_basis = torch.cat[self.ogd_basis, new_basis_tensor]
+        self.ogd_basis = orthonormalize(self.ogd_basis, normalize=True)
 
     def inferenza(self, stack_topredict, axis ):
 
