@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torchvision import transforms
 import pathlib
-from multiprocessing import Pool, Process, functools
+from multiprocessing import Pool, Process
 import time
 from functools import partial
 import copy
