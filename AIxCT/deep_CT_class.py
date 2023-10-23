@@ -451,27 +451,28 @@ class deep_CT:
         return stack_inference
 
     def prediction(self, mode):
-            for grays in self.dataset.images:
-                if mode == "2D":
-                    print(grays.np_stack.shape)
+
+        for grays in self.dataset.images:
+            if mode == "2D":
+                print(grays.np_stack.shape)
+                funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
+                with Pool() as pool:
+                    result = pool.map(funzione, ["XY"])
+                predizione = CT_stack(np.copy(result[0]), grays.voxel_size, "prediction", grays.name)
+                self.dataset.prediction.append(predizione)
+                self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
+
+            elif mode == "3D":
+                assi = ["XY", "XZ", "YZ"]
+                predizionis = []
+                for asse in assi:
                     funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
                     with Pool() as pool:
-                        result = pool.map(funzione, ["XY"])
-                    predizione = CT_stack(np.copy(result[0]), grays.voxel_size, "prediction", grays.name)
-                    self.dataset.prediction.append(predizione)
-                    self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
-
-                elif mode == "3D":
-                    assi = ["XY", "XZ", "YZ"]
-                    predizionis = []
-                    for asse in assi:
-                        funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
-                        with Pool() as pool:
-                            result = pool.map(funzione, [asse])
-                        predizionis.append(np.copy(result[0]))
-                    pred_tot = calcola_moda_parallelized(predizionis)
-                    self.dataset.prediction.append(CT_stack(np.copy(pred_tot), grays.voxel_size, "prediction", grays.name))
-                    self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
+                        result = pool.map(funzione, [asse])
+                    predizionis.append(np.copy(result[0]))
+                pred_tot = calcola_moda_parallelized(predizionis)
+                self.dataset.prediction.append(CT_stack(np.copy(pred_tot), grays.voxel_size, "prediction", grays.name))
+                self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
 
     def grad_cam(self, stack_topredict):
 
