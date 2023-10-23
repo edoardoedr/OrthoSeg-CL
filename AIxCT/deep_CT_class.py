@@ -459,7 +459,7 @@ class deep_CT:
                 print(type(grays.np_stack))
                 funzione = partial(self.inferenza,"XY")
                 with Pool() as pool:
-                    result = pool.map(function, [grays.np_stack])
+                    result = pool.map(funzione, [grays.np_stack])
                 predizione = CT_stack(np.copy(result[0]), grays.voxel_size, "prediction", grays.name)
                 self.dataset.prediction.append(predizione)
                 self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
