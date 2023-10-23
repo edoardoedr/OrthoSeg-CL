@@ -129,7 +129,7 @@ class deep_CT:
         model_state_dict, hist = self.train_loop(model, optimizer_ft, criterion)
         
         self.update_ogd_basis(optimizer_ft, criterion, model)
-        print(self.ogd_basis.shape())
+        print(type(self.ogd_basis))
 
         print("Save ...")
         model_state_dict = {key.replace("module.", ""): value for key, value in model_state_dict.items()}
@@ -267,8 +267,6 @@ class deep_CT:
                 if phase == 'val':
                     val_acc_history.append(epoch_acc)
 
-                if epoch == self.parameters["num_epochs"]:
-                    base_ogd = self._get_neural_tangents(optimizer, criterion, model)
 
                 # Save current model every 25 epochs
                 #if 0 == epoch%25:
@@ -288,6 +286,10 @@ class deep_CT:
     def _get_neural_tangents(self, optimizer, criterion, model):
         new_basis = []
         dataloaders = self.dataloader(proj = True)
+
+        print("sono nella funzione che prendere i gradienti")
+        print("prendo i gradienti da i layer: ", )
+        print(self.get_params_dict().keys())
 
         for inputs, labels in dataloaders['train']:
             # if gpu:
@@ -322,7 +324,6 @@ class deep_CT:
 
         #describe_model(model)
         model_param = get_model_parameters(model, start = 5, end = 6)
-        print(model_param)
         return model_param
 
     def optimizer_step(self, model):
@@ -338,6 +339,7 @@ class deep_CT:
 
     def update_ogd_basis(self, optimizer, criterion, model):
 
+        print("sono nella funzione che aggiorna la base")
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
         self.ogd_basis = orthonormalize(new_basis_tensor, normalize=True)
 
