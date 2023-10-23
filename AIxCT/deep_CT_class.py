@@ -344,7 +344,7 @@ class deep_CT:
         n_params = count_parameter(model, 4, 50)
         self.ogd_basis = torch.empty(n_params, 0)
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
-        self.ogd_basis = torch.cat[self.ogd_basis, new_basis_tensor]
+        self.ogd_basis = torch.cat([self.ogd_basis, new_basis_tensor], axis = 1)
         self.ogd_basis = orthonormalize(self.ogd_basis, normalize=True)
 
     def inferenza(self, stack_topredict, axis ):
