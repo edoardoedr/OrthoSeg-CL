@@ -452,11 +452,11 @@ class deep_CT:
 
     def prediction(self, mode):
 
-        print(len(self.dataset.images))
+        print(type(self.dataset.images))
  
         for grays in self.dataset.images:
             if mode == "2D":
-                print(type(grays))
+                print(type(grays.np_stack))
                 funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
                 with Pool() as pool:
                     result = pool.map(funzione, ["XY"])
