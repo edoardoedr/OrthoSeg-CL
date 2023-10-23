@@ -129,7 +129,8 @@ class deep_CT:
         model_state_dict, hist = self.train_loop(model, optimizer_ft, criterion)
         
         self.update_ogd_basis(optimizer_ft, criterion, model)
-        print(type(self.ogd_basis))
+        
+        print("la base ortonormalizzata ha dimensioni", self.ogd_basis.size())
 
         print("Save ...")
         model_state_dict = {key.replace("module.", ""): value for key, value in model_state_dict.items()}
@@ -323,7 +324,7 @@ class deep_CT:
     def get_params_dict(self, model):
 
         #describe_model(model)
-        model_param = get_model_parameters(model, start = 2, end = 40)
+        model_param = get_model_parameters(model, start = 4, end = 50)
         return model_param
 
     def optimizer_step(self, model):
