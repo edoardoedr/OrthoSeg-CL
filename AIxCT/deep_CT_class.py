@@ -39,9 +39,11 @@ class deep_CT:
         self.parameters["data_type"] = "gray"
         self.keep_feature_extract = True
         if self.dataset.dataset_info["modalità"] == "train":
+            print("sono nel train, creo la dir")
             self.output_dir = return_output_dir(self.dataset.dataset_info["directory_principale"], self.dataset.dataset_info["nome"] )
             self.dataset.dataset_info["directory_output"] = self.output_dir
         else:
+            print("sono nel test, non creo la dir")
             self.output_dir = self.dataset.dataset_info["directory_output"]
         self.dataset.dataset_info["numero_classi"] = self.parameters["num_class"]
         self.ogd_basis = None
@@ -455,11 +457,8 @@ class deep_CT:
 
     def prediction(self, mode):
 
-        print(type(self.dataset.images))
- 
         for grays in self.dataset.images:
             if mode == "2D":
-                print(type(grays.np_stack))
                 funzione = partial(self.inferenza,"XY")
                 with Pool() as pool:
                     result = pool.map(funzione, [grays.np_stack])
