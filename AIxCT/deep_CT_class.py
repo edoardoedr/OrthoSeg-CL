@@ -345,7 +345,7 @@ class deep_CT:
         cur_param = parameters_to_grad_vector(self.get_params_dict(model))
         grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
 
-        proj_grad_vec = project_vec(grad_vec, proj_basis=self.base_proj)
+        proj_grad_vec = project_vec(grad_vec, proj_basis=self.ogd_basis)
         new_grad_vec = grad_vec - proj_grad_vec
 
         cur_param -= 0.0001 * new_grad_vec
