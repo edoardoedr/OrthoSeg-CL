@@ -367,7 +367,7 @@ class deep_CT:
             dir = "/" + '/'.join(lista_dir[:-1]) + "/" + "base_ogd" + ".pth"
             self.ogd_basis = torch.load(dir, map_location = self.device)
 
-    def inferenza(self, stack_topredict, axis):
+    def inferenza(self, stack_topredict : np.ndarray, axis):
 
         start_time = time.perf_counter()
 
@@ -453,13 +453,13 @@ class deep_CT:
     def prediction(self, mode):
 
         print(len(self.dataset.images))
-
+ 
         for grays in self.dataset.images:
             if mode == "2D":
-                print(grays.np_stack.shape)
+                print(type(grays))
                 funzione = partial(self.inferenza, stack_topredict = grays.np_stack)
                 with Pool() as pool:
-                    result = pool.map(funzione, "XY")
+                    result = pool.map(funzione, ["XY"])
                 predizione = CT_stack(np.copy(result[0]), grays.voxel_size, "prediction", grays.name)
                 self.dataset.prediction.append(predizione)
                 self.dataset.dataset_info["prediction"].append(grays.name + "_prediction")
