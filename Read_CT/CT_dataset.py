@@ -384,7 +384,7 @@ class CT_dataset:
         if self.dataset_info["modalità"] == "test_performance":
             ious = []
             for lab, pred in zip(self.labels, self.prediction):
-                iou = IOU3D(pred.stack_class, lab.stack_class, list(range(1, self.dataset_info["numero_classi"])))
+                iou = IOU3D(pred.np_stack, lab.np_stack, list(range(1, self.dataset_info["numero_classi"])))
                 print(iou)
                 ious.append(iou)
             self.dataset_info["intersection_over_union"].append(ious)
