@@ -452,6 +452,8 @@ class deep_CT:
 
     def prediction(self, mode):
 
+        print(len(self.dataset.images))
+
         for grays in self.dataset.images:
             if mode == "2D":
                 print(grays.np_stack.shape)
