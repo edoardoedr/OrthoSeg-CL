@@ -81,7 +81,7 @@ def grad_vector_to_parameters(vec, parameters):
     pointer = 0
     for param in parameters:
         # Ensure the parameters are located in the same device
-        param_device = _check_param_device(param, param_device)
+        #param_device = _check_param_device(param, param_device)
 
         # The length of the parameter
         num_param = param.numel()

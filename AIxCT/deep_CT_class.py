@@ -342,14 +342,14 @@ class deep_CT:
 
     def optimizer_step(self, model):
 
-        cur_param = parameters_to_vector(self.get_params_dict(model))
+        cur_param = parameters_to_grad_vector(self.get_params_dict(model))
         grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
 
         proj_grad_vec = project_vec(grad_vec, proj_basis=self.base_proj)
         new_grad_vec = grad_vec - proj_grad_vec
 
-        cur_param -= self.lr * new_grad_vec
-        vector_to_parameters(cur_param, self.get_params_dict(model))
+        cur_param -= 0.0001 * new_grad_vec
+        grad_vector_to_parameters(cur_param, self.get_params_dict(model))
 
     def update_ogd_basis(self, optimizer, criterion, model):
 
