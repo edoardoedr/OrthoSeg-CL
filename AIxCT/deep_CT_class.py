@@ -224,7 +224,7 @@ class deep_CT:
                             loss.backward()
                             if self.parameters["task"] > 1:
                                 self.optimizer_step(model)
-                            optimizer.step()
+                            #optimizer.step()
 
                     # statistics
                     iou_mean = iou2D(preds, labels, self.parameters["num_class"]).mean()
@@ -345,16 +345,16 @@ class deep_CT:
 
         cur_param = parameters_to_vector(self.get_params_dict(model))
         grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
-        print("il grad vector nuovo ha dimensioni ", grad_vec.size())
-        print("La base ortonormale vecchia ha dimensioni ", self.ogd_basis.size())
+        #print("il grad vector nuovo ha dimensioni ", grad_vec.size())
+        #print("La base ortonormale vecchia ha dimensioni ", self.ogd_basis.size())
 
         proj_grad_vec = project_vec(grad_vec, proj_basis=self.ogd_basis)
         new_grad_vec = grad_vec - proj_grad_vec
 
         grad_vector_to_parameters(new_grad_vec, self.get_params_dict(model) )
 
-        #cur_param -= 0.0001 * new_grad_vec
-        #vector_to_parameters(cur_param, self.get_params_dict(model))
+        cur_param -= 0.0001 * new_grad_vec
+        vector_to_parameters(cur_param, self.get_params_dict(model))
 
     def update_ogd_basis(self, optimizer, criterion, model):
 
