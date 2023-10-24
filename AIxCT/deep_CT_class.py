@@ -368,8 +368,8 @@ class deep_CT:
 
         if self.parameters["task"] == 1:
             n_params = count_parameter(model, 4, 50)
-            self.ogd_basis = torch.empty(n_params, 0)
-            self.ogd_basis = self.ogd_basis.to(self.device)
+            self.ogd_basis = torch.empty(n_params, 0).to(self.device)
+            #self.ogd_basis = self.ogd_basis.to(self.device)
         else:
             lista_dir = self.parameters["retrain"].split("/")
             dir = "/" + '/'.join(lista_dir[:-1]) + "/" + "base_ogd" + ".pth"
@@ -558,6 +558,8 @@ class deep_CT:
         pprint.pprint(self.parameters)
     
     def split_state_dict(self, state_dict):
+
+        encoder_layer = []
 
         encoder = {}
         decoder = {}
