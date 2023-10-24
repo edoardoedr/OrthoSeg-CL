@@ -1,6 +1,6 @@
 import torch
 from tqdm.auto import tqdm
-from torch.nn.utils.convert_parameters import _check_param_device, parameters_to_vector, vector_to_parameters
+from torch.nn.utils.convert_parameters import _check_param_device, vector_to_parameters
 import torch.nn as nn
 from collections import defaultdict
 
@@ -68,6 +68,20 @@ def parameters_to_grad_vector(parameters):
 
     return torch.cat(vec)
 
+def parameters_to_vector(parameters):
+    # Flag for the device where the parameter is located
+    param_device = None
+
+    vec = []
+    for param in parameters.values():
+        # Ensure the parameters are located in the same device
+        #param_device = _check_param_device(param, param_device)
+        #print(param.device)
+
+        vec.append(param.data.view(-1))
+
+    return torch.cat(vec)
+
 
 def grad_vector_to_parameters(vec, parameters):
     # Ensure vec of type Tensor
@@ -88,6 +102,29 @@ def grad_vector_to_parameters(vec, parameters):
         # Slice the vector, reshape it, and replace the old data of the parameter
         # param.data = vec[pointer:pointer + num_param].view_as(param).data
         param.grad = vec[pointer:pointer + num_param].view_as(param).clone()
+
+        # Increment the pointer
+        pointer += num_param
+
+def vector_to_parameters(vec, parameters):
+    # Ensure vec of type Tensor
+    if not isinstance(vec, torch.Tensor):
+        raise TypeError('expected torch.Tensor, but got: {}'
+                        .format(torch.typename(vec)))
+    # Flag for the device where the parameter is located
+    param_device = None
+
+    # Pointer for slicing the vector for each parameter
+    pointer = 0
+    for param in parameters.values():
+        # Ensure the parameters are located in the same device
+        #param_device = _check_param_device(param, param_device)
+
+        # The length of the parameter
+        num_param = param.numel()
+        # Slice the vector, reshape it, and replace the old data of the parameter
+        # param.data = vec[pointer:pointer + num_param].view_as(param).data
+        param.data = vec[pointer:pointer + num_param].view_as(param).clone()
 
         # Increment the pointer
         pointer += num_param
