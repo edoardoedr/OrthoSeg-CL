@@ -273,7 +273,7 @@ class deep_CT:
                 # deep copy the model
                 if phase == 'val' and epoch_acc > best_acc:
                     best_acc = epoch_acc
-                    best_model_state_dict = copy.deepcopy(model.state_dict())
+                    best_model_state_dict = copy.deepcopy(model.module.state_dict())
 
                     #current_model_path = os.path.join(self.output_dir, f"checkpoint_bellissimo_DeepLabV3_Skydiver.pth")
                     #print(f"Save current model : {current_model_path}")
