@@ -577,9 +577,17 @@ class deep_CT:
 
         cont = 0
 
-        for layer, peso in state_dict.items():
+        for i, (layer, peso) in enumerate(state_dict.items()):
 
-            print(layer, peso.size())
+            if i < 52:
+                print("salvo il peso ", layer, " in encoder")
+                encoder[layer] = peso
+            elif i >= 52 and i < 92:
+                print("salvo il peso ", layer, " in decoder")
+                decoder[layer] = peso
+            else:
+                print("salvo il peso ", layer, " in classifier")
+                classifier[layer] = peso
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
         torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
