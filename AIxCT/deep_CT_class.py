@@ -79,7 +79,7 @@ class deep_CT:
 
         return dataloaders_dict
 
-    def main_training_np(self):
+    def main_training_np(self, x):
         # Initialize model --- QUI PUOI CAMBIARE IL TIPO DI RETE DA USARE
         #model_deeplabv3, input_size = initialize_model(num_classes, keep_feature_extract, use_pretrained=True) #deeplabv3
         if self.parameters["data_type"] == "RGB":
@@ -153,9 +153,12 @@ class deep_CT:
         torch.save(model_state_dict, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + ".pth"))
 
     def main_training(self):
-        train = Process(target=self.main_training_np)
-        train.start()
-        train.join()
+        with Pool() as pool:
+            pool.map(self.main_training_np, [1])
+
+        #train = Process(target=self.main_training_np)
+        #train.start()
+        #train.join()
 
     def train_loop(self, model, optimizer, criterion):
 
