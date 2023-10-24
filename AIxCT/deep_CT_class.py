@@ -123,8 +123,8 @@ class deep_CT:
                     print("\t", name)
 
         # Observe that all parameters are being optimized
-        optimizer_ft = optim.Adam(params_to_update, lr=0.0001, betas=(0.9, 0.999), eps=1e-08, weight_decay=0, amsgrad=False) #
-        #optimizer_ft = optim.SGD(params_to_update, lr=0.001, momentum=0.7)
+        #optimizer_ft = optim.Adam(params_to_update, lr=0.0001, betas=(0.9, 0.999), eps=1e-08, weight_decay=0, amsgrad=False) #
+        optimizer_ft = optim.SGD(params_to_update, lr=0.001, momentum=0.7)
         weight = []
         # Setup the loss function
         criterion = nn.CrossEntropyLoss(weight=(torch.FloatTensor(weight).to(self.device) if weight else None))
@@ -224,7 +224,7 @@ class deep_CT:
                             loss.backward()
                             if self.parameters["task"] > 1:
                                 self.optimizer_step(model)
-                            #optimizer.step()
+                            optimizer.step()
 
                     # statistics
                     iou_mean = iou2D(preds, labels, self.parameters["num_class"]).mean()
@@ -354,7 +354,7 @@ class deep_CT:
         grad_vector_to_parameters(new_grad_vec, self.get_params_dict(model) )
 
         cur_param -= 0.0001 * new_grad_vec
-        vector_to_parameters(cur_param, self.get_params_dict(model))
+        #vector_to_parameters(cur_param, self.get_params_dict(model))
 
     def update_ogd_basis(self, optimizer, criterion, model):
 
@@ -579,13 +579,13 @@ class deep_CT:
         for i, (layer, peso) in enumerate(state_dict.items()):
 
             if i < 91:
-                print("salvo il peso ", layer, " in encoder, i=",i)
+                #print("salvo il peso ", layer, " in encoder, i=",i)
                 encoder[layer] = peso
             elif i >= 91 and i < 168:
-                print("salvo il peso ", layer, " in decoder, i=",i)
+                #print("salvo il peso ", layer, " in decoder, i=",i)
                 decoder[layer] = peso
             else:
-                print("salvo il peso ", layer, " in classifier, i=",i)
+                #print("salvo il peso ", layer, " in classifier, i=",i)
                 classifier[layer] = peso
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
