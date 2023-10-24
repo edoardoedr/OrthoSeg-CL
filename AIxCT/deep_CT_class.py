@@ -123,7 +123,7 @@ class deep_CT:
 
         # Observe that all parameters are being optimized
         #optimizer_ft = optim.Adam(params_to_update, lr=0.0001, betas=(0.9, 0.999), eps=1e-08, weight_decay=0, amsgrad=False) #
-        optimizer_ft = optim.SGD(params_to_update, lr=0.001, momentum=0.9)
+        optimizer_ft = optim.SGD(params_to_update, lr=0.0001, momentum=0.9)
         weight = []
         # Setup the loss function
         criterion = nn.CrossEntropyLoss(weight=(torch.FloatTensor(weight).to(self.device) if weight else None))
