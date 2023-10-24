@@ -11,7 +11,7 @@ import torch.nn as nn
 import torch.optim as optim
 from torchvision import transforms
 import pathlib
-from multiprocessing import Pool, Process, set_start_method
+from ray.multiprocessing import Pool, Process, set_start_method
 import time
 from functools import partial
 import copy
@@ -155,10 +155,10 @@ class deep_CT:
 
     def main_training(self):
 
-        self.main_training_np()
-        #train = Process(target=self.main_training_np)
-        #train.start()
-        #train.join()
+        #self.main_training_np()
+        train = Process(target=self.main_training_np)
+        train.start()
+        train.join()
 
     def train_loop(self, model, optimizer, criterion):
 
