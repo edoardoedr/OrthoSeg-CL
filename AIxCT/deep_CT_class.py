@@ -80,7 +80,7 @@ class deep_CT:
 
         return dataloaders_dict
 
-    def main_training_np(self, x):
+    def main_training_np(self):
         # Initialize model --- QUI PUOI CAMBIARE IL TIPO DI RETE DA USARE
         #model_deeplabv3, input_size = initialize_model(num_classes, keep_feature_extract, use_pretrained=True) #deeplabv3
         if self.parameters["data_type"] == "RGB":
