@@ -155,9 +155,10 @@ class deep_CT:
 
     def main_training(self):
 
-        train = Process(target=self.main_training_np)
-        train.start()
-        train.join()
+        self.main_training_np()
+        #train = Process(target=self.main_training_np)
+        #train.start()
+        #train.join()
 
     def train_loop(self, model, optimizer, criterion):
 
