@@ -155,10 +155,10 @@ class deep_CT:
 
     def main_training(self):
 
-        #self.main_training_np()
-        train = Process(target=self.main_training_np)
-        train.start()
-        train.join()
+        self.main_training_np()
+        #train = Process(target=self.main_training_np)
+        #train.start()
+        #train.join()
 
     def train_loop(self, model, optimizer, criterion):
 
@@ -276,7 +276,7 @@ class deep_CT:
                 # deep copy the model
                 if phase == 'val' and epoch_acc > best_acc:
                     best_acc = epoch_acc
-                    best_model_state_dict = copy.deepcopy(model.module.state_dict())
+                    best_model_state_dict = copy.deepcopy(model.state_dict())
 
                     #current_model_path = os.path.join(self.output_dir, f"checkpoint_bellissimo_DeepLabV3_Skydiver.pth")
                     #print(f"Save current model : {current_model_path}")
