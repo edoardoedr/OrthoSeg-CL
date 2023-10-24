@@ -580,13 +580,13 @@ class deep_CT:
         for i, (layer, peso) in enumerate(state_dict.items()):
 
             if i < 130:
-                print("salvo il peso ", layer, " in encoder")
+                print("salvo il peso ", layer, " in encoder, i=",i)
                 encoder[layer] = peso
             elif i >= 130 and i < 230:
-                print("salvo il peso ", layer, " in decoder")
+                print("salvo il peso ", layer, " in decoder, i=",i)
                 decoder[layer] = peso
             else:
-                print("salvo il peso ", layer, " in classifier")
+                print("salvo il peso ", layer, " in classifier, i=",i)
                 classifier[layer] = peso
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
