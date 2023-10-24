@@ -149,6 +149,7 @@ class deep_CT:
         for key in layers_to_remove:
             del model_state_dict[key]
 
+        self.split_state_dict(model_state_dict)
         torch.save(model_state_dict, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + ".pth"))
 
     def main_training(self):
@@ -556,6 +557,33 @@ class deep_CT:
     def print_info(self):
         pprint.pprint(self.parameters)
     
+    def split_state_dict(self, state_dict):
+
+        encoder = {}
+        decoder = {}
+        classifier = {}
+
+        cont = 0
+
+        for layer, peso in state_dict.items():
+
+            if cont < 52:
+                encoder[layer] = state_dict[layer]
+                print("salvo il layer: ", layer, " in encoder")
+            if cont >= 52 and cont < 97:
+                decoder[layer] = state_dict[layer]
+                print("salvo il layer: ", layer, " in decoder")
+            else:
+                classifier[layer] = state_dict[layer]
+                print("salvo il layer: ", layer, " in classifier")
+
+        torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
+        torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
+        torch.save(classifier, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_classifier.pth"))
+        
+
+
+
 
 
 
