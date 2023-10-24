@@ -579,10 +579,10 @@ class deep_CT:
 
         for i, (layer, peso) in enumerate(state_dict.items()):
 
-            if i < 52:
+            if i < 130:
                 print("salvo il peso ", layer, " in encoder")
                 encoder[layer] = peso
-            elif i >= 52 and i < 92:
+            elif i >= 130 and i < 230:
                 print("salvo il peso ", layer, " in decoder")
                 decoder[layer] = peso
             else:
