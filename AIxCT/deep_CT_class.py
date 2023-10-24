@@ -562,6 +562,13 @@ class deep_CT:
     
     def split_state_dict(self, state_dict):
 
+        layer_encoder = ["00","01","01","20","21","22","30","31","32","40","41","42"]
+        layer_encoder = ["encoder_conv_" + x for x in layer_encoder]
+        layer_decoder = ["00","01","01","20","21","22","30","31","32"]
+        layer_decoder = ["decoder_convtr_" + x for x in layer_decoder]
+        layer_classifier = ["40","41","42"]
+        layer_classifier = ["decoder_convtr_" + x for x in layer_classifier]
+
         encoder_layer = []
 
         encoder = {}
@@ -572,16 +579,7 @@ class deep_CT:
 
         for layer, peso in state_dict.items():
 
-            if cont < 52:
-                encoder[layer] = state_dict[layer]
-                print("salvo il layer: ", layer, " in encoder")
-            if cont >= 52 and cont < 97:
-                decoder[layer] = state_dict[layer]
-                print("salvo il layer: ", layer, " in decoder")
-            else:
-                classifier[layer] = state_dict[layer]
-                print("salvo il layer: ", layer, " in classifier")
-            cont = cont + 1
+            print(layer, peso.size())
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
         torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
