@@ -389,7 +389,7 @@ class deep_CT:
 
         elif "SEGNET" in self.parameters["network"]:
             if "VGG" in self.parameters["network"]:
-                model = SegNet(input_channels = n_channels, output_channels = self.parameters["num_class"], VGG = True) #segnet
+                model = SegNet(input_channels = n_channels, output_channels = self.parameters["num_class"], VGG = False) #segnet
             elif "Continual" in self.parameters["network"]:
                 model = Continual_SegNet(input_channels = n_channels, output_channels = self.parameters["num_class"])
             else:
@@ -576,6 +576,7 @@ class deep_CT:
             else:
                 classifier[layer] = state_dict[layer]
                 print("salvo il layer: ", layer, " in classifier")
+            cont = cont + 1
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
         torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
