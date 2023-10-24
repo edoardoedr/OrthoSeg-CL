@@ -307,7 +307,7 @@ class deep_CT:
 
         print("sono nella funzione che prendere i gradienti")
         print("prendo i gradienti da i layer: ", )
-        print(self.get_params_dict(model).keys())
+        #print(self.get_params_dict(model).keys())
 
         for inputs, labels in dataloaders['train']:
             # if gpu:
@@ -334,9 +334,6 @@ class deep_CT:
         print("Il tensore base ha come dimensione", new_basis_tensor.size())
         
         return new_basis_tensor
-    
-        
-        return new_basis_tensor
 
     def get_params_dict(self, model):
 
@@ -348,6 +345,8 @@ class deep_CT:
 
         cur_param = parameters_to_vector(self.get_params_dict(model))
         grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+        print("il grad vector nuovo ha dimensioni ", grad_vec.size())
+        print("La base ortonormale vecchia ha dimensioni ", self.ogd_basis.size())
 
         proj_grad_vec = project_vec(grad_vec, proj_basis=self.ogd_basis)
         new_grad_vec = grad_vec - proj_grad_vec
@@ -561,7 +560,7 @@ class deep_CT:
         pprint.pprint(self.parameters)
     
     def split_state_dict(self, state_dict):
-
+        
         layer_encoder = ["00","01","01","20","21","22","30","31","32","40","41","42"]
         layer_encoder = ["encoder_conv_" + x for x in layer_encoder]
         layer_decoder = ["00","01","01","20","21","22","30","31","32"]
@@ -592,6 +591,24 @@ class deep_CT:
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
         torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
         torch.save(classifier, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_classifier.pth"))
+
+    def load_splitted_state_dict(self):
+
+        state_dict = {}
+
+        encoder = torch.load(os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
+        decoder = torch.load(os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
+        classifier = torch.load(os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_classifier.pth"))
+
+        state_dict.update(encoder)
+        state_dict.update(decoder)
+        state_dict.update(classifier)
+
+        return state_dict
+
+
+
+
         
 
 

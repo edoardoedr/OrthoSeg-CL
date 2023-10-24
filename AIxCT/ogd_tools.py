@@ -46,9 +46,11 @@ def orthonormalize(vectors, normalize=True, start_idx=0):
 def project_vec(vec, proj_basis):
     if proj_basis.shape[1] > 0:  # param x basis_size
         dots = torch.matmul(vec, proj_basis)  # basis_size
+        print("dots ha dimensione ", dots.size())
         # out = torch.matmul(proj_basis, dots)
         # TODO : Check !!!!
         out = torch.matmul(proj_basis, dots.T)
+        print("out ha dimensione ", out.size())
         return out
     else:
         return torch.zeros_like(vec)
