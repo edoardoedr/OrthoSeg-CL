@@ -154,13 +154,10 @@ class deep_CT:
         torch.save(model_state_dict, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + ".pth"))
 
     def main_training(self):
-        set_start_method('spawn')
-        with Pool() as pool:
-            pool.map(self.main_training_np, [1])
 
-        #train = Process(target=self.main_training_np)
-        #train.start()
-        #train.join()
+        train = Process(target=self.main_training_np)
+        train.start()
+        train.join()
 
     def train_loop(self, model, optimizer, criterion):
 
