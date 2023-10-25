@@ -106,17 +106,17 @@ class deep_CT:
         if self.device == torch.device("cuda"):
             model = nn.DataParallel(model, device_ids=[0,1])
 
-        par_ogd = self.get_params_dict(model)
+        #par_ogd = self.get_params_dict(model)
 
-        print("i parametri del modello che aggiorno con ogd sono:")
-        for name in par_ogd.keys():
-            print(name)
+        #print("i parametri del modello che aggiorno con ogd sono:")
+        #for name in par_ogd.keys():
+        #    print(name)
         
-        print("Tutti i parametri del modello sono:")
-        for name, par in model.named_parameters():
-            print(name)
+        #print("Tutti i parametri del modello sono:")
+        #for name, par in model.named_parameters():
+        #    print(name)
 
-        stop = input("Premi il tasto invio per continuare...")
+        #stop = input("Premi il tasto invio per continuare...")
 
         
         
@@ -164,7 +164,7 @@ class deep_CT:
         for key in layers_to_remove:
             del model_state_dict[key]
 
-        self.split_state_dict(model_state_dict)
+        self.split_state_dict(model_state_dict, model)
         torch.save(model_state_dict, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + ".pth"))
 
     def main_training(self):
@@ -341,7 +341,7 @@ class deep_CT:
                 # backward + optimize only if in training phase     
                 loss.backward()
 
-            grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+            grad_vec = parameters_to_grad_vector(self.get_params_dict(model, "decoder"))
             print("Il tensore gradiente ha come dimensione", grad_vec.size())
             new_basis.append(grad_vec)
         new_basis_tensor = torch.stack(new_basis).T
@@ -349,23 +349,36 @@ class deep_CT:
         
         return new_basis_tensor
 
-    def get_params_dict(self, model):
+    def get_params_dict(self, model, type : str):
 
-        #describe_model(model)
-        model_param = get_model_parameters(model, start = 6, end = 50)
-        return model_param
+        n_layer = describe_model(model)
+
+        if type == "total":
+            total_network = get_model_parameters(model, start = 0, end = n_layer)
+            return total_network
+        elif type == "encoder":
+            encoder = get_model_parameters(model, start = 50, end = n_layer)
+            return encoder
+        elif type == "decoder":
+            decoder = get_model_parameters(model, start = 6, end = 50)
+            return decoder
+        elif type == "classifier":
+            classifier = get_model_parameters(model, start = 0, end = 6)
+            return classifier
+        else:
+            return None
 
     def optimizer_step(self, model):
 
-        cur_param = parameters_to_vector(self.get_params_dict(model))
-        grad_vec = parameters_to_grad_vector(self.get_params_dict(model))
+        cur_param = parameters_to_vector(self.get_params_dict(model, "decoder"))
+        grad_vec = parameters_to_grad_vector(self.get_params_dict(model, "decoder"))
         #print("il grad vector nuovo ha dimensioni ", grad_vec.size())
         #print("La base ortonormale vecchia ha dimensioni ", self.ogd_basis.size())
 
         proj_grad_vec = project_vec(grad_vec, proj_basis=self.ogd_basis)
         new_grad_vec = grad_vec - proj_grad_vec
 
-        grad_vector_to_parameters(new_grad_vec, self.get_params_dict(model) )
+        grad_vector_to_parameters(new_grad_vec, self.get_params_dict(model, "decoder"))
 
         cur_param -= 0.0001 * new_grad_vec
         #vector_to_parameters(cur_param, self.get_params_dict(model))
@@ -373,7 +386,7 @@ class deep_CT:
     def update_ogd_basis(self, optimizer, criterion, model):
 
         print("sono nella funzione che aggiorna la base")
-        n_params = count_parameter(model, 4, 50)
+        n_params = count_parameter(model, 6, 50)
         self.ogd_basis = torch.empty(n_params, 0)
         self.ogd_basis = self.ogd_basis.to(self.device)
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
@@ -573,39 +586,6 @@ class deep_CT:
     def print_info(self):
         pprint.pprint(self.parameters)
     
-    def split_state_dict(self, state_dict):
-        
-        layer_encoder = ["00","01","01","20","21","22","30","31","32","40","41","42"]
-        layer_encoder = ["encoder_conv_" + x for x in layer_encoder]
-        layer_decoder = ["00","01","01","20","21","22","30","31","32"]
-        layer_decoder = ["decoder_convtr_" + x for x in layer_decoder]
-        layer_classifier = ["40","41","42"]
-        layer_classifier = ["decoder_convtr_" + x for x in layer_classifier]
-
-        encoder_layer = []
-
-        encoder = {}
-        decoder = {}
-        classifier = {}
-
-        cont = 0
-
-        for i, (layer, peso) in enumerate(state_dict.items()):
-
-            if i < 91:
-                #print("salvo il peso ", layer, " in encoder, i=",i)
-                encoder[layer] = peso
-            elif i >= 91 and i < 168:
-                #print("salvo il peso ", layer, " in decoder, i=",i)
-                decoder[layer] = peso
-            else:
-                #print("salvo il peso ", layer, " in classifier, i=",i)
-                classifier[layer] = peso
-
-        torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
-        torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
-        torch.save(classifier, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_classifier.pth"))
-
     def load_splitted_state_dict(self):
 
         state_dict = {}
@@ -621,6 +601,45 @@ class deep_CT:
         return state_dict
 
 
+    def split_state_dict(self, state_dict, model):
+
+        model_encoder = self.get_params_dict(model, "encoder")
+        model_decoder = self.get_params_dict(model, "decoder")
+        model_classifier = self.get_params_dict(model, "classifier")
+        
+        encoder = {}
+        decoder = {}
+        classifier = {}
+
+        cont = 0
+
+        for i, (layer, peso) in enumerate(state_dict.items()):
+
+            print(i, "-esimo layer", layer)
+
+            if i < 91:
+                #print("salvo il peso ", layer, " in encoder, i=",i)
+                encoder[layer] = peso
+            elif i >= 91 and i < 168:
+                #print("salvo il peso ", layer, " in decoder, i=",i)
+                decoder[layer] = peso
+            else:
+                #print("salvo il peso ", layer, " in classifier, i=",i)
+                classifier[layer] = peso
+        c = 0
+        for nome in model_encoder.keys():
+            print(c, "-esimo layer", nome)
+            c = c + 1
+        for nome in model_decoder.keys():
+            print(c, "-esimo layer", nome)
+            c = c + 1
+        for nome in model_classifier.keys():
+            print(c, "-esimo layer", nome)
+            c = c + 1
+
+        torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
+        torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
+        torch.save(classifier, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_classifier.pth"))
 
 
         

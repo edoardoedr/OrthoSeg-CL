@@ -9,6 +9,7 @@ def describe_model(model) :
     n_layers = len(list(model.named_parameters()))
     for idx, (name, param) in enumerate(model.named_parameters()) :
         print(n_layers - idx - 1, name, param.size())
+    return n_layers
 
 
 def get_model_parameters(model, start : int, end : int):
