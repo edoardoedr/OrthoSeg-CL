@@ -358,7 +358,7 @@ class deep_CT:
     def get_params_dict(self, model, type : str):
 
         n_layer = len(list(model.named_parameters()))
-        n_layer_calc = self.n_la_dec*4 + 2
+        n_layer_calc = self.n_la_cls*4 + 2
         assert n_layer == n_layer_calc, "i layer non coincidono"
 
         start_enc = (n_layer_calc - self.n_la_enc*4)
