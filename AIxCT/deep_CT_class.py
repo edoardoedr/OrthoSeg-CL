@@ -152,7 +152,7 @@ class deep_CT:
         
         self.update_ogd_basis(optimizer_ft, criterion, model)
         
-        print("la base ortonormalizzata ha dimensioni", self.ogd_basis.size())
+        #print("la base ortonormalizzata ha dimensioni", self.ogd_basis.size())
 
         torch.save(self.ogd_basis, os.path.join(self.output_dir, "base_ogd" + ".pth"))
         print("Save ...")
@@ -319,8 +319,8 @@ class deep_CT:
         new_basis = []
         dataloaders = self.dataloader(proj = True)
 
-        print("sono nella funzione che prendere i gradienti")
-        print("prendo i gradienti da i layer: " )
+        #print("sono nella funzione che prendere i gradienti")
+        #print("prendo i gradienti da i layer: " )
         #print(self.get_params_dict(model).keys())
 
         for inputs, labels in dataloaders['train']:
@@ -342,7 +342,7 @@ class deep_CT:
                 loss.backward()
 
             grad_vec = parameters_to_grad_vector(self.get_params_dict(model, "decoder"))
-            print("Il tensore gradiente ha come dimensione", grad_vec.size())
+            #print("Il tensore gradiente ha come dimensione", grad_vec.size())
             new_basis.append(grad_vec)
         new_basis_tensor = torch.stack(new_basis).T
         print("Il tensore base ha come dimensione", new_basis_tensor.size())
@@ -385,7 +385,7 @@ class deep_CT:
 
     def update_ogd_basis(self, optimizer, criterion, model):
 
-        print("sono nella funzione che aggiorna la base")
+        #print("sono nella funzione che aggiorna la base")
         n_params = count_parameter(model, 6, 50)
         self.ogd_basis = torch.empty(n_params, 0)
         self.ogd_basis = self.ogd_basis.to(self.device)
