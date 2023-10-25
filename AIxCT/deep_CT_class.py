@@ -50,6 +50,12 @@ class deep_CT:
         self.ogd_basis = None
         self.dataset.dataset_info["task"] = self.parameters["task"]
 
+        #definisco i vari layer della segnet
+        self.n_la_enc = 13 #non compreso
+        self.n_la_dec = 24 #non compreso
+        self.n_la_cls = 25 #non compreso
+        self.add_last = 2
+
         if torch.cuda.device_count() > 1:
             self.device = torch.device("cuda")
             print("parallelizzo su ", torch.cuda.device_count()," GPU")
@@ -351,19 +357,24 @@ class deep_CT:
 
     def get_params_dict(self, model, type : str):
 
-        n_layer = describe_model(model)
+        n_layer = len(list(model.named_parameters()))
+        n_layer_calc = self.n_la_dec*4 + 2
+        assert n_layer == n_layer_calc, "i layer non coincidono"
+
+        start_enc = (n_layer_calc - self.n_la_enc*4)
+        start_dec = (n_layer_calc - self.n_la_dec*4)
 
         if type == "total":
             total_network = get_model_parameters(model, start = 0, end = n_layer)
             return total_network
         elif type == "encoder":
-            encoder = get_model_parameters(model, start = 50, end = n_layer)
+            encoder = get_model_parameters(model, start = start_enc, end = n_layer)
             return encoder
         elif type == "decoder":
-            decoder = get_model_parameters(model, start = 6, end = 50)
+            decoder = get_model_parameters(model, start = start_dec, end = start_enc)
             return decoder
         elif type == "classifier":
-            classifier = get_model_parameters(model, start = 0, end = 6)
+            classifier = get_model_parameters(model, start = 0, end = start_dec)
             return classifier
         else:
             return None
@@ -602,7 +613,7 @@ class deep_CT:
 
 
     def split_state_dict(self, state_dict, model):
-
+        
         model_encoder = self.get_params_dict(model, "encoder")
         model_decoder = self.get_params_dict(model, "decoder")
         model_classifier = self.get_params_dict(model, "classifier")
@@ -617,24 +628,27 @@ class deep_CT:
 
             print(i, "-esimo layer", layer)
 
-            if i < 91:
+            if i < self.n_la_enc*7:
                 #print("salvo il peso ", layer, " in encoder, i=",i)
                 encoder[layer] = peso
-            elif i >= 91 and i < 168:
+                print(i, "-esimo layer", layer, "in encoder")
+            elif self.n_la_enc*7 >= 91 and i < self.n_la_dec*7:
                 #print("salvo il peso ", layer, " in decoder, i=",i)
                 decoder[layer] = peso
+                print(i, "-esimo layer", layer, "in decoder")
             else:
                 #print("salvo il peso ", layer, " in classifier, i=",i)
                 classifier[layer] = peso
+                print(i, "-esimo layer", layer, "in classifier")
         c = 0
         for nome in model_encoder.keys():
-            print(c, "-esimo layer", nome)
+            print(c, "-esimo layer", nome, "in encoder")
             c = c + 1
         for nome in model_decoder.keys():
-            print(c, "-esimo layer", nome)
+            print(c, "-esimo layer", nome, "in decoder")
             c = c + 1
         for nome in model_classifier.keys():
-            print(c, "-esimo layer", nome)
+            print(c, "-esimo layer", nome, "in classifier")
             c = c + 1
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
