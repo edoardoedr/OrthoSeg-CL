@@ -352,7 +352,7 @@ class deep_CT:
     def get_params_dict(self, model):
 
         #describe_model(model)
-        model_param = get_model_parameters(model, start = 4, end = 50)
+        model_param = get_model_parameters(model, start = 6, end = 50)
         return model_param
 
     def optimizer_step(self, model):
@@ -383,7 +383,7 @@ class deep_CT:
     def get_ogd_basis(self, model):
 
         if self.parameters["task"] == 1:
-            n_params = count_parameter(model, 4, 50)
+            n_params = count_parameter(model, 6, 50)
             self.ogd_basis = torch.empty(n_params, 0)
             self.ogd_basis = self.ogd_basis.to(self.device)
         else:
