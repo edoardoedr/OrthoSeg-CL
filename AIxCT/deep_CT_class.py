@@ -113,7 +113,7 @@ class deep_CT:
             print(name)
         
         print("Tutti i parametri del modello sono:")
-        for name in model.parameters():
+        for name, par in model.parameters():
             print(name)
 
         input("Premi il tasto invio per continuare...")
