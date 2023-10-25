@@ -116,7 +116,7 @@ class deep_CT:
         for name, par in model.named_parameters():
             print(name)
 
-        input = input("Premi il tasto invio per continuare...")
+        stop = input("Premi il tasto invio per continuare...")
 
         
         
