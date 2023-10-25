@@ -52,7 +52,7 @@ class deep_CT:
 
         #definisco i vari layer della segnet
         self.n_la_enc = 13 #non compreso
-        self.n_la_dec = 24 #non compreso
+        self.n_la_dec = 23 #non compreso
         self.n_la_cls = 25 #non compreso
         self.add_last = 2
 
