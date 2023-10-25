@@ -617,45 +617,22 @@ class deep_CT:
 
         return state_dict
 
-
     def split_state_dict(self, state_dict, model):
-        
-        model_encoder = self.get_params_dict(model, "encoder")
-        model_decoder = self.get_params_dict(model, "decoder")
-        model_classifier = self.get_params_dict(model, "classifier")
-        
+               
         encoder = {}
         decoder = {}
         classifier = {}
-
-        cont = 0
 
         for i, (layer, peso) in enumerate(state_dict.items()):
 
             print(i, "-esimo layer", layer)
 
             if i < self.n_la_enc*7:
-                #print("salvo il peso ", layer, " in encoder, i=",i)
                 encoder[layer] = peso
-                print(i, "-esimo layer", layer, "in encoder")
             elif self.n_la_enc*7 >= 91 and i < self.n_la_dec*7:
-                #print("salvo il peso ", layer, " in decoder, i=",i)
                 decoder[layer] = peso
-                print(i, "-esimo layer", layer, "in decoder")
             else:
-                #print("salvo il peso ", layer, " in classifier, i=",i)
                 classifier[layer] = peso
-                print(i, "-esimo layer", layer, "in classifier")
-        c = 0
-        for nome in model_encoder.keys():
-            print(c, "-esimo layer", nome, "in encoder")
-            c = c + 1
-        for nome in model_decoder.keys():
-            print(c, "-esimo layer", nome, "in decoder")
-            c = c + 1
-        for nome in model_classifier.keys():
-            print(c, "-esimo layer", nome, "in classifier")
-            c = c + 1
 
         torch.save(encoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_encoder.pth"))
         torch.save(decoder, os.path.join(self.output_dir, "pesi_" + self.dataset.dataset_info["nome"] + "_decoder.pth"))
