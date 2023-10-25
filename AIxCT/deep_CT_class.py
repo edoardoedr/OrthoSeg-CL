@@ -397,7 +397,10 @@ class deep_CT:
     def update_ogd_basis(self, optimizer, criterion, model):
 
         #print("sono nella funzione che aggiorna la base")
-        n_params = count_parameter(model, 6, 50)
+        n_layer_calc = self.n_la_cls*4 + 2
+        start_enc = (n_layer_calc - self.n_la_enc*4)
+        start_dec = (n_layer_calc - self.n_la_dec*4)
+        n_params = count_parameter(model, start_dec, start_enc)
         self.ogd_basis = torch.empty(n_params, 0)
         self.ogd_basis = self.ogd_basis.to(self.device)
         new_basis_tensor = self._get_neural_tangents(optimizer, criterion, model)
@@ -407,7 +410,10 @@ class deep_CT:
     def get_ogd_basis(self, model):
 
         if self.parameters["task"] == 1:
-            n_params = count_parameter(model, 6, 50)
+            n_layer_calc = self.n_la_cls*4 + 2
+            start_enc = (n_layer_calc - self.n_la_enc*4)
+            start_dec = (n_layer_calc - self.n_la_dec*4)
+            n_params = count_parameter(model, start_dec, start_enc)
             self.ogd_basis = torch.empty(n_params, 0)
             self.ogd_basis = self.ogd_basis.to(self.device)
         else:
