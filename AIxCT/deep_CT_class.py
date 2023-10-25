@@ -105,6 +105,20 @@ class deep_CT:
 
         if self.device == torch.device("cuda"):
             model = nn.DataParallel(model, device_ids=[0,1])
+
+        par_ogd = self.get_params_dict(model)
+
+        print("i parametri del modello che aggiorno con ogd sono:")
+        for name in par_ogd.keys():
+            print(name)
+        
+        print("Tutti i parametri del modello sono:")
+        for name in model.parameters():
+            print(name)
+
+        input("Premi il tasto invio per continuare...")
+
+        
         
         self.get_ogd_basis(model)
         model = model.to(self.device)
@@ -306,7 +320,7 @@ class deep_CT:
         dataloaders = self.dataloader(proj = True)
 
         print("sono nella funzione che prendere i gradienti")
-        print("prendo i gradienti da i layer: ", )
+        print("prendo i gradienti da i layer: " )
         #print(self.get_params_dict(model).keys())
 
         for inputs, labels in dataloaders['train']:
