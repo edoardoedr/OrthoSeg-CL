@@ -218,8 +218,10 @@ class deep_CT:
                 for inputs, labels in dataloaders[phase]:
                     inputs =  inputs.transpose( 1, 3) #to have BATCH;C;H;W
                     inputs =  inputs.transpose( 2, 3)
+                    print(inputs.size())
                     inputs = inputs.to(self.device)
                     labels = labels.to(self.device)
+                    print(labels.size())
                     cont = cont + 1
 
                     # Security, skip this iteration if the batch_size is 1
