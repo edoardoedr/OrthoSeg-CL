@@ -622,8 +622,6 @@ class deep_CT:
 
         for i, (layer, peso) in enumerate(state_dict.items()):
 
-            print(i, "-esimo layer", layer)
-
             if i < self.n_la_enc*7:
                 encoder[layer] = peso
             elif self.n_la_enc*7 >= 91 and i < self.n_la_dec*7:
