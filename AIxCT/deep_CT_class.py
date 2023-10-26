@@ -31,7 +31,7 @@ keys_classe_deep = ["network", "tiles", "batch_size", "num_class", "retrain", "n
 
 class deep_CT:
 
-    def __init__(self, dataset, parameters, keep_feature_extract = None):
+    def __init__(self, dataset, parameters):
         # controlla se il dataset caricato è una classe di tipo CT dataset
         assert isinstance(dataset, CT_dataset), "The dataset must be a dataset class"
         assert isinstance(parameters, dict), "I parametri devono essere passati in un dizionario"
@@ -124,8 +124,6 @@ class deep_CT:
 
         #stop = input("Premi il tasto invio per continuare...")
 
-        
-        
         self.get_ogd_basis(model)
         model = model.to(self.device)
 
@@ -175,7 +173,6 @@ class deep_CT:
 
     def main_training(self):
 
-        #self.main_training_np()
         train = Process(target=self.main_training_np)
         train.start()
         train.join()
@@ -218,10 +215,8 @@ class deep_CT:
                 for inputs, labels in dataloaders[phase]:
                     inputs =  inputs.transpose( 1, 3) #to have BATCH;C;H;W
                     inputs =  inputs.transpose( 2, 3)
-                    print(inputs.size())
                     inputs = inputs.to(self.device)
                     labels = labels.to(self.device)
-                    print(labels.size())
                     cont = cont + 1
 
                     # Security, skip this iteration if the batch_size is 1
