@@ -438,8 +438,11 @@ class deep_CT:
             else:
                 model = SegNet(input_channels = n_channels, output_channels = self.parameters["num_class"], VGG = False) #segnet
 
-        weight_dir = self.dataset.dataset_info["directory_output"] + "pesi_" + self.dataset.dataset_info["nome"] + ".pth"
-        state_dict = torch.load(weight_dir)
+        if self.parameters["task"] > 1:
+            state_dict = self.load_splitted_state_dict()
+        else:
+            weight_dir = self.dataset.dataset_info["directory_output"] + "pesi_" + self.dataset.dataset_info["nome"] + ".pth"
+            state_dict = torch.load(weight_dir)
         model.load_state_dict(state_dict)
 
         if self.device == torch.device("cuda"):
