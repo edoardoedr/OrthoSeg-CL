@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": "../../CT_package"
+		},
+		{
+			"name": "CT_package_OGD",
+			"path": ".."
+		}
+	],
+	"settings": {}
+}
