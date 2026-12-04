@@ -1,4 +1,4 @@
-# Continual learning for CT segmentation via feature maps extrapolation
+# OrthoSeg-CL: continual learning for CT segmentation via feature maps extrapolation
 
 Code for the paper **[Continual learning: an approach via feature maps extrapolation](https://ceur-ws.org/Vol-3670/paper99.pdf)** (E. De Rose, Doctoral Consortium of AIxIA 2023, **Best Doctoral Consortium Paper**).
 
